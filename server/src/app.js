@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -32,6 +33,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.use('/api/auth', authRoutes);
+
 /**
  * 404 fallback for unmatched API routes.
  */
@@ -44,8 +47,22 @@ app.use((req, res) => {
  */
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  if (err.name === 'ValidationError') {
+    const messages = Object.values(err.errors).map((e) => e.message);
+    return res.status(400).json({ message: messages.join(', ') });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: `Invalid ${err.path}: ${err.value}` });
+  }
+
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyPattern || {})[0] || 'field';
+    return res.status(409).json({ message: `Duplicate value for ${field}` });
+  }
+
   const statusCode = err.statusCode || 500;
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     message: err.message || 'Internal server error'
   });
 });
