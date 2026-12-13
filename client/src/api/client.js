@@ -79,5 +79,6 @@ export const eventsApi = {
 export const bookingsApi = {
   myBookings: () => apiRequest('/bookings/me'),
   getById: (id) => apiRequest(`/bookings/${id}`),
+  analytics: () => apiRequest('/bookings/analytics'),
   cancel: (id) => apiRequest(`/bookings/${id}/cancel`, { method: 'POST' })
 };

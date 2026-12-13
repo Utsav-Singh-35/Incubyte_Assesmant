@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, PlusCircle, Pencil, Trash2, Armchair, X, ExternalLink } from 'lucide-react';
-import { eventsApi } from '../api/client';
+import { bookingsApi, eventsApi } from '../api/client';
 import { formatINR, formatISTDate } from '../utils/format';
 
 const EMPTY_FORM = {
@@ -34,6 +34,7 @@ function toDateTimeLocalValue(isoString) {
 
 export default function AdminPage() {
   const [events, setEvents] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [seatTarget, setSeatTarget] = useState(null);
@@ -46,8 +47,12 @@ export default function AdminPage() {
   const loadAllEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await eventsApi.search({ includePast: 'true' });
-      setEvents(data.events || []);
+      const [eventsRes, analyticsRes] = await Promise.all([
+        eventsApi.search({ includePast: 'true' }),
+        bookingsApi.analytics().catch(() => null)
+      ]);
+      setEvents(eventsRes.events || []);
+      if (analyticsRes) setAnalytics(analyticsRes);
     } catch (err) {
       setError(err.message || 'Failed to load events');
     } finally {
@@ -199,6 +204,43 @@ export default function AdminPage() {
         <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {feedback}
         </div>
+      )}
+
+      {analytics?.summary && (
+        <section
+          aria-label="Booking analytics summary"
+          className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
+          <div className="rounded-xl border border-[#E5E1E8] bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">
+              Confirmed Bookings
+            </p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#1F242D]">
+              {analytics.summary.confirmedBookings}
+            </p>
+            <p className="mt-0.5 text-xs text-[#6B7280]">
+              {analytics.summary.cancelledBookings} cancelled
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E5E1E8] bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">
+              Tickets Sold
+            </p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#017E84]">
+              {analytics.summary.totalTicketsSold.toLocaleString('en-IN')}
+            </p>
+            <p className="mt-0.5 text-xs text-[#6B7280]">Across active reservations</p>
+          </div>
+          <div className="rounded-xl border border-[#E5E1E8] bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">
+              Total Revenue
+            </p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#714B67]">
+              {formatINR(analytics.summary.totalRevenue)}
+            </p>
+            <p className="mt-0.5 text-xs text-[#6B7280]">Confirmed ticket gross</p>
+          </div>
+        </section>
       )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -475,34 +517,41 @@ export default function AdminPage() {
               </div>
             ) : (
               <div className="divide-y divide-[#E5E1E8]">
-                {events.map((event) => (
-                  <div
-                    key={event.id}
-                    className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-[#F8F7F9] px-2 py-0.5 font-mono text-xs font-semibold text-[#374151]">
-                          {event.eventCode}
-                        </span>
-                        <span className="text-xs font-bold uppercase text-[#714B67]">
-                          {event.category}
-                        </span>
-                        {event.city && (
-                          <span className="text-xs font-semibold text-[#017E84]">
-                            {event.city}
+                {events.map((event) => {
+                  const eventStats = analytics?.byEvent?.find((row) => row.eventId === event.id);
+                  return (
+                    <div
+                      key={event.id}
+                      className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md bg-[#F8F7F9] px-2 py-0.5 font-mono text-xs font-semibold text-[#374151]">
+                            {event.eventCode}
                           </span>
-                        )}
+                          <span className="text-xs font-bold uppercase text-[#714B67]">
+                            {event.category}
+                          </span>
+                          {event.city && (
+                            <span className="text-xs font-semibold text-[#017E84]">
+                              {event.city}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-1 font-bold text-[#1F242D]">{event.name}</h3>
+                        <p className="text-xs text-[#4B5563]">
+                          {event.venue} | {formatISTDate(event.dateTime)}
+                        </p>
+                        <p className="mt-1 text-xs font-semibold text-[#1F242D]">
+                          {formatINR(event.ticketPrice)} |{' '}
+                          <span className="text-[#016368]">{event.seatsAvailable} seats</span>
+                          {eventStats && (
+                            <span className="ml-2 rounded bg-[#F5EEF3] px-1.5 py-0.5 text-[#714B67]">
+                              {eventStats.ticketsSold} sold ({formatINR(eventStats.revenue)})
+                            </span>
+                          )}
+                        </p>
                       </div>
-                      <h3 className="mt-1 font-bold text-[#1F242D]">{event.name}</h3>
-                      <p className="text-xs text-[#4B5563]">
-                        {event.venue} | {formatISTDate(event.dateTime)}
-                      </p>
-                      <p className="mt-1 text-xs font-semibold text-[#1F242D]">
-                        {formatINR(event.ticketPrice)} |{' '}
-                        <span className="text-[#016368]">{event.seatsAvailable} seats</span>
-                      </p>
-                    </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
@@ -538,7 +587,8 @@ export default function AdminPage() {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
