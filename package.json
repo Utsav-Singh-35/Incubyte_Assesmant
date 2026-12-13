@@ -1,0 +1,16 @@
+{
+  "name": "eventpulse-mern-tdd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Event Ticket Booking System (MERN + TDD)",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "seed": "cd server && npm run seed",
+    "test:server": "cd server && npm test",
+    "test:coverage": "cd server && npm run test:coverage",
+    "test:client": "cd client && npm test",
+    "test": "npm run test:server && npm run test:client",
+    "build": "cd client && npm run build"
+  }
+}
