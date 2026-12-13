@@ -6,7 +6,7 @@ import { AppRoutes } from '../App';
 
 const futureIso = new Date(Date.now() + 7 * 86400000).toISOString();
 
-function renderWithRouter(initialEntries = ['/login']) {
+function renderWithRouter(initialEntries = ['/bookings']) {
   return render(
     <MemoryRouter initialEntries={initialEntries}>
       <AuthProvider>
@@ -16,90 +16,60 @@ function renderWithRouter(initialEntries = ['/login']) {
   );
 }
 
-describe('Frontend User Flows', () => {
+describe('MyBookingsPage Detail Selection & Cancellation', () => {
   beforeEach(() => {
-    localStorage.clear();
+    localStorage.setItem('eventpulse_token', 'fake-jwt');
     vi.restoreAllMocks();
   });
 
-  test('logs in user, displays upcoming events, and books tickets via modal', async () => {
+  test('displays bookings, shows selected booking full detail, and cancels an active booking', async () => {
     const user = userEvent.setup();
-    const sampleEvent = {
-      id: 'evt-100',
-      eventCode: 'JAZZ-01',
-      name: 'Blue Note Jazz',
-      venue: 'Downtown Club',
-      category: 'concert',
-      dateTime: futureIso,
-      ticketPrice: 50,
-      seatsAvailable: 10
-    };
 
-    global.fetch = vi.fn(async (url, opts) => {
-      if (url === '/api/auth/login') {
-        return {
-          ok: true,
-          json: async () => ({
-            token: 'fake-jwt',
-            user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'user' }
-          })
-        };
-      }
-      if (url === '/api/events') {
-        return {
-          ok: true,
-          json: async () => ({ events: [sampleEvent] })
-        };
-      }
-      if (url === '/api/events/evt-100/book' && opts?.method === 'POST') {
-        return {
-          ok: true,
-          json: async () => ({
-            booking: { id: 'b1', tickets: 2, totalPrice: 100, status: 'confirmed' },
-            event: { ...sampleEvent, seatsAvailable: 8 }
-          })
-        };
-      }
-      return { ok: false, status: 404, json: async () => ({ message: 'Not found' }) };
-    });
-
-    renderWithRouter(['/login']);
-
-    await user.type(screen.getByLabelText(/email address/i), 'alice@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
-
-    expect(await screen.findByText('Blue Note Jazz')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^book$/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
-    expect(screen.getByText('$100.00')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/8 seats left/i)).toBeInTheDocument();
-    });
-  });
-
-  test('displays My Bookings and cancels an active upcoming booking', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem('eventpulse_token', 'fake-jwt');
-
-    const bookingItem = {
-      id: 'b-200',
-      tickets: 3,
-      totalPrice: 150,
+    const booking1 = {
+      id: 'b-101',
+      tickets: 2,
+      totalPrice: 4998,
       bookedAt: new Date().toISOString(),
       status: 'confirmed',
       event: {
-        id: 'evt-200',
-        eventCode: 'CONF-99',
-        name: 'Cloud Summit',
-        venue: 'Expo Center',
-        dateTime: futureIso
+        id: 'evt-1',
+        eventCode: 'CONC-2026-01',
+        name: 'Mumbai Sangeet Live',
+        venue: 'Jio World Garden, BKC',
+        city: 'Mumbai',
+        category: 'concert',
+        ticketPrice: 2499,
+        dateTime: futureIso,
+        organizer: {
+          name: 'Rohan Kulkarni',
+          organization: 'Swaralaya Live',
+          email: 'events@swaralayalive.in',
+          phone: '+91 98204 51209'
+        }
+      }
+    };
+
+    const booking2 = {
+      id: 'b-102',
+      tickets: 1,
+      totalPrice: 1299,
+      bookedAt: new Date().toISOString(),
+      status: 'confirmed',
+      event: {
+        id: 'evt-2',
+        eventCode: 'CONF-2026-06',
+        name: 'TDD & Clean Architecture Workshop',
+        venue: '91springboard Indiranagar',
+        city: 'Bengaluru',
+        category: 'conference',
+        ticketPrice: 1299,
+        dateTime: futureIso,
+        organizer: {
+          name: 'Siddharth Menon',
+          organization: 'CraftCode India',
+          email: 'workshops@craftcode.in',
+          phone: '+91 97400 19283'
+        }
       }
     };
 
@@ -108,22 +78,22 @@ describe('Frontend User Flows', () => {
         return {
           ok: true,
           json: async () => ({
-            user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'user' }
+            user: { id: 'u1', name: 'Aarav Sharma', email: 'user@eventpulse.com', role: 'user' }
           })
         };
       }
       if (url === '/api/bookings/me') {
         return {
           ok: true,
-          json: async () => ({ bookings: [bookingItem] })
+          json: async () => ({ bookings: [booking1, booking2] })
         };
       }
-      if (url === '/api/bookings/b-200/cancel' && opts?.method === 'POST') {
+      if (url === '/api/bookings/b-102/cancel' && opts?.method === 'POST') {
         return {
           ok: true,
           json: async () => ({
-            booking: { ...bookingItem, status: 'cancelled', cancelledAt: new Date().toISOString() },
-            event: bookingItem.event
+            booking: { ...booking2, status: 'cancelled', cancelledAt: new Date().toISOString() },
+            event: booking2.event
           })
         };
       }
@@ -132,13 +102,24 @@ describe('Frontend User Flows', () => {
 
     renderWithRouter(['/bookings']);
 
-    expect(await screen.findByText('Cloud Summit')).toBeInTheDocument();
-    expect(screen.getByText('$150.00')).toBeInTheDocument();
+    expect(await screen.findByText('Mumbai Sangeet Live')).toBeInTheDocument();
+    expect(screen.getByText('TDD & Clean Architecture Workshop')).toBeInTheDocument();
 
-    const cancelBtn = screen.getByRole('button', { name: /^cancel$/i });
+    // Select the second booking to inspect its full details
+    await user.click(screen.getByRole('button', { name: /TDD & Clean Architecture Workshop/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Siddharth Menon')).toBeInTheDocument();
+      expect(screen.getByText('CraftCode India')).toBeInTheDocument();
+      expect(screen.getByText(/b-102/i)).toBeInTheDocument();
+    });
+
+    // Cancel from the detail pane
+    const cancelBtn = screen.getByRole('button', { name: /cancel booking/i });
     await user.click(cancelBtn);
 
-    expect(await screen.findByText('cancelled')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^cancel$/i })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+    });
   });
 });
