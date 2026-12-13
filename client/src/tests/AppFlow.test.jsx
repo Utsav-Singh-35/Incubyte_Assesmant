@@ -116,6 +116,15 @@ describe('MyBookingsPage Detail Selection & Cancellation', () => {
       expect(screen.getByText(/b-102/i)).toBeInTheDocument();
     });
 
+    // Open Printable E-Ticket Pass with QR code
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await user.click(screen.getByRole('button', { name: /e-ticket pass/i }));
+    expect(await screen.findByRole('dialog', { name: /e-ticket pass/i })).toBeInTheDocument();
+    expect(await screen.findByLabelText(/ticket qr code/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /print \/ save pass/i }));
+    expect(printSpy).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /close pass/i }));
+
     // Cancel from the detail pane
     const cancelBtn = screen.getByRole('button', { name: /cancel booking/i });
     await user.click(cancelBtn);
