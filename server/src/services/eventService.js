@@ -5,39 +5,28 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const STRING_FIELDS = [
+  { key: 'eventCode', label: 'Event code', transform: (s) => s.toUpperCase() },
+  { key: 'name', label: 'Event name', transform: (s) => s },
+  { key: 'venue', label: 'Venue', transform: (s) => s },
+  { key: 'category', label: 'Category', transform: (s) => s.toLowerCase() }
+];
+
+function requireNonEmptyString(value, label, transform) {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!trimmed) {
+    throw new AppError(`${label} is required`, 400);
+  }
+  return transform(trimmed);
+}
+
 function normalizeAndValidateEventPayload(payload, { isUpdate = false } = {}) {
   const data = {};
 
-  if (!isUpdate || payload.eventCode !== undefined) {
-    const code = typeof payload.eventCode === 'string' ? payload.eventCode.trim().toUpperCase() : '';
-    if (!code) {
-      throw new AppError('Event code is required', 400);
+  for (const field of STRING_FIELDS) {
+    if (!isUpdate || payload[field.key] !== undefined) {
+      data[field.key] = requireNonEmptyString(payload[field.key], field.label, field.transform);
     }
-    data.eventCode = code;
-  }
-
-  if (!isUpdate || payload.name !== undefined) {
-    const name = typeof payload.name === 'string' ? payload.name.trim() : '';
-    if (!name) {
-      throw new AppError('Event name is required', 400);
-    }
-    data.name = name;
-  }
-
-  if (!isUpdate || payload.venue !== undefined) {
-    const venue = typeof payload.venue === 'string' ? payload.venue.trim() : '';
-    if (!venue) {
-      throw new AppError('Venue is required', 400);
-    }
-    data.venue = venue;
-  }
-
-  if (!isUpdate || payload.category !== undefined) {
-    const category = typeof payload.category === 'string' ? payload.category.trim().toLowerCase() : '';
-    if (!category) {
-      throw new AppError('Category is required', 400);
-    }
-    data.category = category;
   }
 
   if (!isUpdate || payload.dateTime !== undefined) {
