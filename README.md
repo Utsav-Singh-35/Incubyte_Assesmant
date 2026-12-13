@@ -142,9 +142,9 @@ sequenceDiagram
 </td>
 <td width="50%" valign="top">
 
-**📱 Printable QR E-Ticket Pass**<br/>
-<sub>Scannable venue gate QR pass with IST schedule and print/PDF support.</sub>
-<img src="docs/screenshots/05-qr-ticket-pass.png" alt="Printable QR E-Ticket Pass modal" width="100%" />
+**🔐 Sign In &amp; Demo Accounts**<br/>
+<sub>Odoo-inspired authentication card with instant Attendee and Admin demo access.</sub>
+<img src="docs/screenshots/01-login.png" alt="Login page with Demo Accounts" width="100%" />
 
 </td>
 </tr>

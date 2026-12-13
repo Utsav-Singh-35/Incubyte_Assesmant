@@ -16,10 +16,3 @@
     outline-offset: 2px;
   }
 }
-
-@media print {
-  header,
-  main > *:not([role='dialog']) {
-    display: none !important;
-  }
-}

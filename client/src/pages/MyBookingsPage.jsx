@@ -8,22 +8,17 @@ import {
   Mail,
   MapPin,
   Phone,
-  QrCode,
   Receipt,
   Ticket,
   XCircle
 } from 'lucide-react';
 import { bookingsApi } from '../api/client';
-import { useAuth } from '../context/AuthContext';
-import TicketPassModal from '../components/TicketPassModal';
 import { formatINR, formatISTDate } from '../utils/format';
 
 export default function MyBookingsPage() {
   const { id: routeBookingId } = useParams();
-  const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [selectedId, setSelectedId] = useState(routeBookingId || null);
-  const [passBooking, setPassBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [cancellingId, setCancellingId] = useState(null);
@@ -318,28 +313,15 @@ export default function MyBookingsPage() {
               )}
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E1E8] pt-4">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {selectedEvent && (
-                    <Link
-                      to={`/events/${selectedEvent.id}`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D7D0DC] px-4 py-2 text-sm font-bold text-[#374151] hover:bg-[#F8F7F9]"
-                    >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      View Event Page
-                    </Link>
-                  )}
-
-                  {selectedBooking.status === 'confirmed' && (
-                    <button
-                      type="button"
-                      onClick={() => setPassBooking(selectedBooking)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#017E84] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#016368]"
-                    >
-                      <QrCode className="h-4 w-4" aria-hidden="true" />
-                      E-Ticket Pass
-                    </button>
-                  )}
-                </div>
+                {selectedEvent && (
+                  <Link
+                    to={`/events/${selectedEvent.id}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D7D0DC] px-4 py-2 text-sm font-bold text-[#374151] hover:bg-[#F8F7F9]"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    View Event Page
+                  </Link>
+                )}
 
                 {canCancelSelected && (
                   <button
@@ -356,14 +338,6 @@ export default function MyBookingsPage() {
             </section>
           )}
         </div>
-      )}
-
-      {passBooking && (
-        <TicketPassModal
-          booking={passBooking}
-          attendeeName={user?.name}
-          onClose={() => setPassBooking(null)}
-        />
       )}
     </div>
   );

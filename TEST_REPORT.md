@@ -51,5 +51,5 @@ Command: `npm run test:client`
 
 - `src/tests/EventCard.test.jsx` (3 tests): renders Indian INR (`₹`) pricing, venue/city, and `View More` link to `/events/:id`; displays `Sold Out` badge when `seatsAvailable === 0`; displays `Event Started` badge when past start time.
 - `src/tests/EventDetailsPage.test.jsx` (2 tests): loads full event description, organizer profile, and comments; books tickets updating seat count and posts new attendee comments; disables `Book` button when sold out.
-- `src/tests/AppFlow.test.jsx` (1 test): loads `My Bookings`, selects a booking to reveal full receipt + organizer details, opens Printable QR E-Ticket Pass (`Print / Save Pass`), and cancels an active booking.
+- `src/tests/AppFlow.test.jsx` (1 test): loads `My Bookings`, selects a booking to reveal full receipt + organizer details, and cancels an active booking.
 - `src/tests/AdminPage.test.jsx` (1 test): renders Admin Analytics summary cards (`Confirmed Bookings`, `Tickets Sold`, `Total Revenue` in `₹`) and per-event sales breakdown.
