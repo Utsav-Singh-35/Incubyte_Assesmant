@@ -67,6 +67,43 @@ function normalizeAndValidateEventPayload(payload, { isUpdate = false } = {}) {
     data.description = typeof payload.description === 'string' ? payload.description.trim() : '';
   }
 
+  for (const textKey of ['duration', 'language', 'ageLimit']) {
+    if (payload[textKey] !== undefined) {
+      data[textKey] = typeof payload[textKey] === 'string' ? payload[textKey].trim() : '';
+    }
+  }
+
+  if (Array.isArray(payload.highlights)) {
+    data.highlights = payload.highlights
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter(Boolean);
+  }
+
+  if (Array.isArray(payload.schedule)) {
+    data.schedule = payload.schedule
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => ({
+        time: typeof item.time === 'string' ? item.time.trim() : '',
+        activity: typeof item.activity === 'string' ? item.activity.trim() : ''
+      }))
+      .filter((item) => item.time || item.activity);
+  }
+
+  if (payload.venueGuide && typeof payload.venueGuide === 'object') {
+    data.venueGuide = {
+      nearestTransit:
+        typeof payload.venueGuide.nearestTransit === 'string'
+          ? payload.venueGuide.nearestTransit.trim()
+          : '',
+      gatePolicy:
+        typeof payload.venueGuide.gatePolicy === 'string'
+          ? payload.venueGuide.gatePolicy.trim()
+          : '',
+      parking:
+        typeof payload.venueGuide.parking === 'string' ? payload.venueGuide.parking.trim() : ''
+    };
+  }
+
   if (payload.organizer && typeof payload.organizer === 'object') {
     data.organizer = {
       name: typeof payload.organizer.name === 'string' ? payload.organizer.name.trim() : '',

@@ -35,6 +35,40 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       default: ''
     },
+    duration: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    language: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    ageLimit: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    highlights: {
+      type: [String],
+      default: []
+    },
+    schedule: {
+      type: [
+        {
+          _id: false,
+          time: { type: String, trim: true, default: '' },
+          activity: { type: String, trim: true, default: '' }
+        }
+      ],
+      default: []
+    },
+    venueGuide: {
+      nearestTransit: { type: String, trim: true, default: '' },
+      gatePolicy: { type: String, trim: true, default: '' },
+      parking: { type: String, trim: true, default: '' }
+    },
     organizer: {
       name: { type: String, trim: true, default: '' },
       organization: { type: String, trim: true, default: '' },
@@ -79,6 +113,18 @@ eventSchema.methods.toPublicJSON = function toPublicJSON() {
     city: this.city || '',
     category: this.category,
     description: this.description || '',
+    duration: this.duration || '',
+    language: this.language || '',
+    ageLimit: this.ageLimit || '',
+    highlights: Array.isArray(this.highlights) ? this.highlights : [],
+    schedule: Array.isArray(this.schedule)
+      ? this.schedule.map((item) => ({ time: item.time || '', activity: item.activity || '' }))
+      : [],
+    venueGuide: {
+      nearestTransit: this.venueGuide?.nearestTransit || '',
+      gatePolicy: this.venueGuide?.gatePolicy || '',
+      parking: this.venueGuide?.parking || ''
+    },
     organizer: {
       name: this.organizer?.name || '',
       organization: this.organizer?.organization || '',

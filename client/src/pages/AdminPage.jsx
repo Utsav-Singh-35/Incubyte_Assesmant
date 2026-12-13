@@ -14,6 +14,10 @@ const EMPTY_FORM = {
   ticketPrice: '',
   seatsAvailable: '',
   description: '',
+  duration: '',
+  language: '',
+  ageLimit: '',
+  highlights: '',
   organizerName: '',
   organizerOrg: '',
   organizerEmail: '',
@@ -76,6 +80,10 @@ export default function AdminPage() {
       ticketPrice: String(event.ticketPrice),
       seatsAvailable: String(event.seatsAvailable),
       description: event.description || '',
+      duration: event.duration || '',
+      language: event.language || '',
+      ageLimit: event.ageLimit || '',
+      highlights: Array.isArray(event.highlights) ? event.highlights.join(', ') : '',
       organizerName: event.organizer?.name || '',
       organizerOrg: event.organizer?.organization || '',
       organizerEmail: event.organizer?.email || '',
@@ -107,6 +115,13 @@ export default function AdminPage() {
       ticketPrice: Number(form.ticketPrice),
       seatsAvailable: Number(form.seatsAvailable),
       description: form.description,
+      duration: form.duration,
+      language: form.language,
+      ageLimit: form.ageLimit,
+      highlights: form.highlights
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       organizer: {
         name: form.organizerName,
         organization: form.organizerOrg,
@@ -342,11 +357,52 @@ export default function AdminPage() {
               </label>
               <textarea
                 id="evt-desc"
-                rows={2}
+                rows={3}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Schedule highlights, gate entry info, seating notes..."
+                placeholder="Full overview, seating notes, artist or speaker lineup..."
                 className="mt-1 w-full rounded-lg border border-[#D7D0DC] px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input
+                type="text"
+                aria-label="Duration"
+                placeholder="Duration (e.g. 2 hrs)"
+                value={form.duration}
+                onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                className="min-h-[44px] w-full rounded-lg border border-[#D7D0DC] px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                aria-label="Language"
+                placeholder="Language (e.g. Hindi)"
+                value={form.language}
+                onChange={(e) => setForm({ ...form, language: e.target.value })}
+                className="min-h-[44px] w-full rounded-lg border border-[#D7D0DC] px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                aria-label="Age Limit"
+                placeholder="Age (e.g. All Ages)"
+                value={form.ageLimit}
+                onChange={(e) => setForm({ ...form, ageLimit: e.target.value })}
+                className="min-h-[44px] w-full rounded-lg border border-[#D7D0DC] px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="evt-highlights" className="block text-xs font-semibold text-[#4B5563]">
+                Highlights (comma-separated)
+              </label>
+              <input
+                id="evt-highlights"
+                type="text"
+                value={form.highlights}
+                onChange={(e) => setForm({ ...form, highlights: e.target.value })}
+                placeholder="Live ensemble, Covered seating, Food stalls"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D7D0DC] px-3 py-2 text-sm"
               />
             </div>
 

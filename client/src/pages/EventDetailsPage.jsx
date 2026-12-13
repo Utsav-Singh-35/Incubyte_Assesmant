@@ -5,6 +5,8 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  Clock,
+  Globe,
   Mail,
   MapPin,
   MessageSquare,
@@ -13,6 +15,7 @@ import {
   Plus,
   Star,
   Ticket,
+  Train,
   Trash2,
   User
 } from 'lucide-react';
@@ -228,11 +231,120 @@ export default function EventDetailsPage() {
               <h2 className="text-sm font-bold uppercase tracking-wide text-[#6B7280]">
                 About This Event
               </h2>
-              <p className="mt-2 leading-relaxed text-[#374151]">
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-[#374151]">
                 {event.description ||
                   'Join attendees at this curated live event. Carry a valid booking confirmation at the venue entrance.'}
               </p>
             </div>
+
+            {(event.duration || event.language || event.ageLimit) && (
+              <div className="mt-5 grid grid-cols-1 gap-3 rounded-lg border border-[#E5E1E8] bg-[#F8F7F9] p-4 sm:grid-cols-3">
+                {event.duration && (
+                  <div className="flex items-start gap-2">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#714B67]" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#6B7280]">Duration</p>
+                      <p className="text-sm font-bold text-[#1F242D]">{event.duration}</p>
+                    </div>
+                  </div>
+                )}
+                {event.language && (
+                  <div className="flex items-start gap-2">
+                    <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#017E84]" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#6B7280]">Language</p>
+                      <p className="text-sm font-bold text-[#1F242D]">{event.language}</p>
+                    </div>
+                  </div>
+                )}
+                {event.ageLimit && (
+                  <div className="flex items-start gap-2">
+                    <User className="mt-0.5 h-4 w-4 shrink-0 text-[#714B67]" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#6B7280]">Age Limit</p>
+                      <p className="text-sm font-bold text-[#1F242D]">{event.ageLimit}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {Array.isArray(event.highlights) && event.highlights.length > 0 && (
+              <div className="mt-5 border-t border-[#E5E1E8] pt-5">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[#6B7280]">
+                  Event Highlights
+                </h2>
+                <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {event.highlights.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-[#1F242D]">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#017E84]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {Array.isArray(event.schedule) && event.schedule.length > 0 && (
+              <div className="mt-5 border-t border-[#E5E1E8] pt-5">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[#6B7280]">
+                  Schedule (IST)
+                </h2>
+                <ol className="mt-3 space-y-2.5">
+                  {event.schedule.map((slot, idx) => (
+                    <li
+                      key={idx}
+                      className="flex flex-col gap-1 rounded-lg border border-[#E5E1E8] bg-[#F8F7F9] px-3.5 py-2.5 text-sm sm:flex-row sm:items-center sm:gap-4"
+                    >
+                      <span className="shrink-0 font-mono text-xs font-bold text-[#714B67]">
+                        {slot.time}
+                      </span>
+                      <span className="font-medium text-[#1F242D]">{slot.activity}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {event.venueGuide &&
+              (event.venueGuide.nearestTransit ||
+                event.venueGuide.gatePolicy ||
+                event.venueGuide.parking) && (
+                <div className="mt-5 border-t border-[#E5E1E8] pt-5">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-[#6B7280]">
+                    Venue &amp; Arrival Guide
+                  </h2>
+                  <div className="mt-3 space-y-2.5 text-sm text-[#374151]">
+                    {event.venueGuide.nearestTransit && (
+                      <p className="flex items-start gap-2">
+                        <Train
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#017E84]"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          <strong className="text-[#1F242D]">Nearest Transit: </strong>
+                          {event.venueGuide.nearestTransit}
+                        </span>
+                      </p>
+                    )}
+                    {event.venueGuide.gatePolicy && (
+                      <p>
+                        <strong className="text-[#1F242D]">Entry &amp; ID Policy: </strong>
+                        {event.venueGuide.gatePolicy}
+                      </p>
+                    )}
+                    {event.venueGuide.parking && (
+                      <p>
+                        <strong className="text-[#1F242D]">Parking: </strong>
+                        {event.venueGuide.parking}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
           </section>
 
           {/* Organizer Details Card */}
