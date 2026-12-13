@@ -438,4 +438,73 @@ describe('Bookings & Seat Management API', () => {
       expect(forbiddenRes.status).toBe(403);
     });
   });
+
+  describe('GET /api/bookings/analytics', () => {
+    test('rejects non-admin users with 403 and unauthenticated with 401', async () => {
+      const noAuth = await request(app).get('/api/bookings/analytics');
+      expect(noAuth.status).toBe(401);
+
+      const nonAdmin = await request(app)
+        .get('/api/bookings/analytics')
+        .set('Authorization', `Bearer ${userAToken}`);
+      expect(nonAdmin.status).toBe(403);
+    });
+
+    test('aggregates confirmed bookings, tickets sold, and revenue per event for admins', async () => {
+      const evt1 = await seedEvent({ eventCode: 'ANA-1', ticketPrice: 1000, seatsAvailable: 50 });
+      const evt2 = await seedEvent({ eventCode: 'ANA-2', ticketPrice: 500, seatsAvailable: 30 });
+
+      // User A books 2 tickets on evt1 (₹2,000 confirmed)
+      await request(app)
+        .post(`/api/events/${evt1._id}/book`)
+        .set('Authorization', `Bearer ${userAToken}`)
+        .send({ tickets: 2 });
+
+      // User B books 3 tickets on evt1, then cancels (should NOT count in confirmed revenue)
+      const cancelBook = await request(app)
+        .post(`/api/events/${evt1._id}/book`)
+        .set('Authorization', `Bearer ${userBToken}`)
+        .send({ tickets: 3 });
+
+      await request(app)
+        .post(`/api/bookings/${cancelBook.body.booking.id}/cancel`)
+        .set('Authorization', `Bearer ${userBToken}`);
+
+      // User B books 4 tickets on evt2 (₹2,000 confirmed)
+      await request(app)
+        .post(`/api/events/${evt2._id}/book`)
+        .set('Authorization', `Bearer ${userBToken}`)
+        .send({ tickets: 4 });
+
+      const res = await request(app)
+        .get('/api/bookings/analytics')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.summary).toEqual({
+        confirmedBookings: 2,
+        cancelledBookings: 1,
+        totalTicketsSold: 6,
+        totalRevenue: 4000
+      });
+      expect(res.body.byEvent).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            eventId: evt1._id.toString(),
+            eventCode: 'ANA-1',
+            ticketsSold: 2,
+            revenue: 2000,
+            confirmedBookings: 1
+          }),
+          expect.objectContaining({
+            eventId: evt2._id.toString(),
+            eventCode: 'ANA-2',
+            ticketsSold: 4,
+            revenue: 2000,
+            confirmedBookings: 1
+          })
+        ])
+      );
+    });
+  });
 });
