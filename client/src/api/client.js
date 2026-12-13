@@ -49,6 +49,7 @@ export const authApi = {
 
 export const eventsApi = {
   listUpcoming: () => apiRequest('/events'),
+  getById: (id) => apiRequest(`/events/${id}`),
   search: (params) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -68,10 +69,15 @@ export const eventsApi = {
   book: (id, tickets) =>
     apiRequest(`/events/${id}/book`, { method: 'POST', body: JSON.stringify({ tickets }) }),
   addSeats: (id, seats) =>
-    apiRequest(`/events/${id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats }) })
+    apiRequest(`/events/${id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats }) }),
+  addComment: (id, payload) =>
+    apiRequest(`/events/${id}/comments`, { method: 'POST', body: JSON.stringify(payload) }),
+  deleteComment: (eventId, commentId) =>
+    apiRequest(`/events/${eventId}/comments/${commentId}`, { method: 'DELETE' })
 };
 
 export const bookingsApi = {
   myBookings: () => apiRequest('/bookings/me'),
+  getById: (id) => apiRequest(`/bookings/${id}`),
   cancel: (id) => apiRequest(`/bookings/${id}/cancel`, { method: 'POST' })
 };

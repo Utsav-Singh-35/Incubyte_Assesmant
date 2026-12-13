@@ -102,7 +102,9 @@ describe('MyBookingsPage Detail Selection & Cancellation', () => {
 
     renderWithRouter(['/bookings']);
 
-    expect(await screen.findByText('Mumbai Sangeet Live')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Mumbai Sangeet Live' })
+    ).toBeInTheDocument();
     expect(screen.getByText('TDD & Clean Architecture Workshop')).toBeInTheDocument();
 
     // Select the second booking to inspect its full details

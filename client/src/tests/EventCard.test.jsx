@@ -36,7 +36,7 @@ describe('EventCard', () => {
 
     expect(screen.getByText('Mumbai Sangeet & Symphony Live')).toBeInTheDocument();
     expect(screen.getByText('CONC-2026-01')).toBeInTheDocument();
-    expect(screen.getByText(/Mumbai/)).toBeInTheDocument();
+    expect(screen.getByText(/Jio World Garden, BKC, Mumbai/)).toBeInTheDocument();
     expect(screen.getByText(/₹\s?2,499/)).toBeInTheDocument();
     expect(screen.getByText(/25 seats available/i)).toBeInTheDocument();
 

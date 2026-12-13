@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import EventsDashboardPage from './pages/EventsDashboardPage';
+import EventDetailsPage from './pages/EventDetailsPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import AdminPage from './pages/AdminPage';
 
@@ -12,7 +13,7 @@ function ProtectedRoute({ children, adminOnly = false }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center text-sm text-[#4B5563]">
         Loading session...
       </div>
     );
@@ -76,7 +77,23 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/events/:id"
+        element={
+          <ProtectedRoute>
+            <EventDetailsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/bookings"
+        element={
+          <ProtectedRoute>
+            <MyBookingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bookings/:id"
         element={
           <ProtectedRoute>
             <MyBookingsPage />

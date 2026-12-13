@@ -1,71 +1,73 @@
-import { Calendar, MapPin, Tag, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Calendar, MapPin, Users } from 'lucide-react';
+import { formatINR, formatISTDate } from '../utils/format';
 
-const CATEGORY_STYLES = {
-  concert: 'bg-purple-50 text-purple-700 border-purple-200',
-  conference: 'bg-sky-50 text-sky-700 border-sky-200',
-  sports: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  theatre: 'bg-amber-50 text-amber-700 border-amber-200',
-  other: 'bg-slate-100 text-slate-700 border-slate-200'
+const CATEGORY_LABELS = {
+  concert: { label: 'Concert', classes: 'bg-[#F5EEF3] text-[#714B67] border-[#DFD2DC]' },
+  conference: { label: 'Conference', classes: 'bg-[#E6F4F4] text-[#016368] border-[#BEE2E4]' },
+  sports: { label: 'Sports', classes: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]' },
+  theatre: { label: 'Theatre', classes: 'bg-[#FEF7E0] text-[#92400E] border-[#F6DF93]' },
+  other: { label: 'Community', classes: 'bg-[#F3F4F6] text-[#374151] border-[#D1D5DB]' }
 };
 
-export function formatEventDate(dateString) {
-  return new Date(dateString).toLocaleString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-  });
-}
-
-export default function EventCard({ event, onBookClick }) {
+export default function EventCard({ event }) {
   const isPast = new Date(event.dateTime) <= new Date();
   const isSoldOut = event.seatsAvailable <= 0;
-  const isDisabled = isPast || isSoldOut;
-
-  const badgeStyle = CATEGORY_STYLES[event.category] || CATEGORY_STYLES.other;
-
-  let buttonLabel = 'Book';
-  if (isPast) buttonLabel = 'Event Started';
-  else if (isSoldOut) buttonLabel = 'Sold Out';
+  const catStyle = CATEGORY_LABELS[event.category] || CATEGORY_LABELS.other;
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="flex flex-col justify-between rounded-xl border border-[#E5E1E8] bg-white p-5 transition hover:border-[#CBBEC8] hover:shadow-sm">
       <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}
+            className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-bold ${catStyle.classes}`}
           >
-            <Tag className="h-3 w-3" />
-            {event.category}
+            {catStyle.label}
           </span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-600">
-            {event.eventCode}
-          </span>
+
+          <div className="flex items-center gap-1.5">
+            {isPast && (
+              <span className="rounded-md bg-[#F3F4F6] px-2 py-1 text-xs font-bold text-[#4B5563]">
+                Event Started
+              </span>
+            )}
+            {!isPast && isSoldOut && (
+              <span className="rounded-md bg-[#FFF1F2] px-2 py-1 text-xs font-bold text-[#BE123C]">
+                Sold Out
+              </span>
+            )}
+            <span className="rounded-md bg-[#F8F7F9] px-2 py-1 font-mono text-xs font-semibold text-[#4B5563]">
+              {event.eventCode}
+            </span>
+          </div>
         </div>
 
-        <h3 className="text-lg font-bold text-slate-900 line-clamp-2">{event.name}</h3>
+        <h3 className="text-lg font-bold leading-snug text-[#1F242D] line-clamp-2">
+          {event.name}
+        </h3>
 
-        <div className="mt-3 space-y-2 text-sm text-slate-600">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="truncate">{event.venue}</span>
+        <div className="mt-3 space-y-2 text-sm text-[#4B5563]">
+          <p className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#714B67]" aria-hidden="true" />
+            <span className="line-clamp-1">
+              {event.venue}
+              {event.city ? `, ${event.city}` : ''}
+            </span>
           </p>
           <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>{formatEventDate(event.dateTime)}</span>
+            <Calendar className="h-4 w-4 shrink-0 text-[#714B67]" aria-hidden="true" />
+            <span>{formatISTDate(event.dateTime)}</span>
           </p>
           <p className="flex items-center gap-2">
-            <Users className="h-4 w-4 shrink-0 text-slate-400" />
+            <Users className="h-4 w-4 shrink-0 text-[#017E84]" aria-hidden="true" />
             {isSoldOut ? (
-              <span className="font-semibold text-rose-600">0 seats remaining</span>
+              <span className="font-semibold text-[#BE123C]">0 seats remaining</span>
             ) : event.seatsAvailable <= 10 ? (
-              <span className="font-semibold text-amber-600">
+              <span className="font-semibold text-[#B45309]">
                 Only {event.seatsAvailable} seats left
               </span>
             ) : (
-              <span className="font-medium text-emerald-700">
+              <span className="font-semibold text-[#016368]">
                 {event.seatsAvailable} seats available
               </span>
             )}
@@ -73,26 +75,20 @@ export default function EventCard({ event, onBookClick }) {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E5E1E8] pt-4">
         <div>
-          <p className="text-xs text-slate-500">Ticket Price</p>
-          <p className="text-xl font-extrabold text-slate-900">
-            ${Number(event.ticketPrice).toFixed(2)}
+          <p className="text-xs font-medium text-[#6B7280]">Ticket Price</p>
+          <p className="text-xl font-extrabold tabular-nums text-[#1F242D]">
+            {formatINR(event.ticketPrice)}
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={isDisabled}
-          onClick={() => onBookClick(event)}
-          className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
-            isDisabled
-              ? 'cursor-not-allowed bg-slate-100 text-slate-400'
-              : 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99]'
-          }`}
+        <Link
+          to={`/events/${event.id}`}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#714B67] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#5D3B54]"
         >
-          {buttonLabel}
-        </button>
+          View More
+        </Link>
       </div>
     </article>
   );
