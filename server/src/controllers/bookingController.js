@@ -46,6 +46,15 @@ async function getBookingById(req, res, next) {
   }
 }
 
+async function getAnalytics(req, res, next) {
+  try {
+    const analytics = await bookingService.getBookingAnalytics();
+    return res.status(200).json(analytics);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function cancelBooking(req, res, next) {
   try {
     const result = await bookingService.cancelBooking({
@@ -63,5 +72,6 @@ module.exports = {
   addSeats,
   getMyBookings,
   getBookingById,
+  getAnalytics,
   cancelBooking
 };

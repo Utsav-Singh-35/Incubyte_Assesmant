@@ -161,10 +161,80 @@ async function getBookingById({ bookingId, userId }) {
   return { booking: booking.toPublicJSON() };
 }
 
+/**
+ * Aggregates confirmed booking sales and revenue across all events (Admin only).
+ */
+async function getBookingAnalytics() {
+  const [confirmedBookings, cancelledBookings, groupedSales, events] = await Promise.all([
+    Booking.countDocuments({ status: 'confirmed' }),
+    Booking.countDocuments({ status: 'cancelled' }),
+    Booking.aggregate([
+      { $match: { status: 'confirmed' } },
+      {
+        $group: {
+          _id: '$event',
+          ticketsSold: { $sum: '$tickets' },
+          revenue: { $sum: '$totalPrice' },
+          confirmedBookings: { $sum: 1 }
+        }
+      }
+    ]),
+    Event.find().select('eventCode name city seatsAvailable ticketPrice dateTime').sort({ dateTime: 1 })
+  ]);
+
+  const salesByEventId = new Map(
+    groupedSales.map((row) => [
+      row._id.toString(),
+      {
+        ticketsSold: row.ticketsSold,
+        revenue: Number(row.revenue.toFixed(2)),
+        confirmedBookings: row.confirmedBookings
+      }
+    ])
+  );
+
+  let totalTicketsSold = 0;
+  let totalRevenue = 0;
+
+  const byEvent = events.map((evt) => {
+    const id = evt._id.toString();
+    const stats = salesByEventId.get(id) || {
+      ticketsSold: 0,
+      revenue: 0,
+      confirmedBookings: 0
+    };
+    totalTicketsSold += stats.ticketsSold;
+    totalRevenue += stats.revenue;
+
+    return {
+      eventId: id,
+      eventCode: evt.eventCode,
+      name: evt.name,
+      city: evt.city || '',
+      seatsAvailable: evt.seatsAvailable,
+      ticketPrice: evt.ticketPrice,
+      ticketsSold: stats.ticketsSold,
+      revenue: stats.revenue,
+      confirmedBookings: stats.confirmedBookings
+    };
+  });
+
+  return {
+    summary: {
+      confirmedBookings,
+      cancelledBookings,
+      totalTicketsSold,
+      totalRevenue: Number(totalRevenue.toFixed(2))
+    },
+    byEvent
+  };
+}
+
 module.exports = {
   bookTickets,
   addSeats,
   getMyBookings,
   getBookingById,
+  getBookingAnalytics,
   cancelBooking
 };
