@@ -382,4 +382,60 @@ describe('Bookings & Seat Management API', () => {
       expect(res.status).toBe(404);
     });
   });
+
+  describe('GET /api/bookings/:id', () => {
+    test('returns full booking detail with event and organizer for the booking owner', async () => {
+      const event = await Event.create({
+        eventCode: 'DEL-DET-1',
+        name: 'Delhi Literature Night',
+        venue: 'India Habitat Centre',
+        city: 'New Delhi',
+        category: 'theatre',
+        dateTime: futureDate(6),
+        ticketPrice: 799,
+        seatsAvailable: 40,
+        organizer: {
+          name: 'Meera Kapoor',
+          organization: 'Dilli Rangmanch',
+          email: 'meera@dillirangmanch.in',
+          phone: '+91 98110 22334'
+        },
+        createdBy: adminUser._id
+      });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${userAToken}`)
+        .send({ tickets: 2 });
+
+      const bookingId = bookRes.body.booking.id;
+
+      const detailRes = await request(app)
+        .get(`/api/bookings/${bookingId}`)
+        .set('Authorization', `Bearer ${userAToken}`);
+
+      expect(detailRes.status).toBe(200);
+      expect(detailRes.body.booking).toEqual(
+        expect.objectContaining({
+          id: bookingId,
+          tickets: 2,
+          totalPrice: 1598,
+          status: 'confirmed',
+          event: expect.objectContaining({
+            eventCode: 'DEL-DET-1',
+            city: 'New Delhi',
+            organizer: expect.objectContaining({
+              name: 'Meera Kapoor',
+              organization: 'Dilli Rangmanch'
+            })
+          })
+        })
+      );
+
+      const forbiddenRes = await request(app)
+        .get(`/api/bookings/${bookingId}`)
+        .set('Authorization', `Bearer ${userBToken}`);
+      expect(forbiddenRes.status).toBe(403);
+    });
+  });
 });

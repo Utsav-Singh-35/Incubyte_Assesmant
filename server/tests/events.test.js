@@ -403,4 +403,133 @@ describe('Events API', () => {
       expect(secondDel.status).toBe(404);
     });
   });
+
+  describe('GET /api/events/:id & Event Comments', () => {
+    test('returns single event details including organizer and comments', async () => {
+      const created = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'MUM-CONC-99',
+          name: 'Mumbai Classical Night',
+          venue: 'NCPA Tata Theatre',
+          city: 'Mumbai',
+          category: 'concert',
+          dateTime: futureDate(8),
+          ticketPrice: 1499,
+          seatsAvailable: 120,
+          description: 'An evening of Hindustani classical music.',
+          organizer: {
+            name: 'Rohan Kulkarni',
+            organization: 'Swaralaya Cultural Trust',
+            email: 'rohan@swaralaya.in',
+            phone: '+91 98201 44510',
+            bio: 'Curating classical and indie concerts across Maharashtra since 2014.'
+          }
+        });
+
+      const eventId = created.body.event.id;
+
+      const commentRes = await request(app)
+        .post(`/api/events/${eventId}/comments`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ text: 'Excited for the acoustic setup at NCPA!', rating: 5 });
+
+      expect(commentRes.status).toBe(201);
+      expect(commentRes.body.comment).toEqual(
+        expect.objectContaining({
+          id: expect.any(String),
+          text: 'Excited for the acoustic setup at NCPA!',
+          rating: 5,
+          user: expect.objectContaining({
+            name: 'Regular User'
+          })
+        })
+      );
+
+      const detailRes = await request(app)
+        .get(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(detailRes.status).toBe(200);
+      expect(detailRes.body.event).toEqual(
+        expect.objectContaining({
+          eventCode: 'MUM-CONC-99',
+          city: 'Mumbai',
+          description: 'An evening of Hindustani classical music.',
+          organizer: expect.objectContaining({
+            name: 'Rohan Kulkarni',
+            organization: 'Swaralaya Cultural Trust'
+          })
+        })
+      );
+      expect(detailRes.body.comments).toHaveLength(1);
+      expect(detailRes.body.comments[0].text).toBe('Excited for the acoustic setup at NCPA!');
+    });
+
+    test('validates comment payload and returns 404 for missing event', async () => {
+      const fakeId = new mongoose.Types.ObjectId().toString();
+      const missingRes = await request(app)
+        .get(`/api/events/${fakeId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(missingRes.status).toBe(404);
+
+      const created = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'BLR-99',
+          name: 'Dev Meetup',
+          venue: 'Indiranagar',
+          category: 'conference',
+          dateTime: futureDate(6),
+          ticketPrice: 499,
+          seatsAvailable: 50
+        });
+
+      const badComment = await request(app)
+        .post(`/api/events/${created.body.event.id}/comments`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ text: ' ', rating: 7 });
+      expect(badComment.status).toBe(400);
+    });
+
+    test('allows comment author or admin to delete comment and forbids others', async () => {
+      const other = await createUserWithToken({
+        name: 'Other User',
+        email: 'other@example.com',
+        role: 'user'
+      });
+
+      const created = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'DEL-COMM-1',
+          name: 'Tech Talk',
+          venue: 'T-Hub',
+          category: 'conference',
+          dateTime: futureDate(4),
+          ticketPrice: 299,
+          seatsAvailable: 40
+        });
+      const eventId = created.body.event.id;
+
+      const cRes = await request(app)
+        .post(`/api/events/${eventId}/comments`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ text: 'Looking forward to this session.' });
+      const commentId = cRes.body.comment.id;
+
+      const forbiddenDel = await request(app)
+        .delete(`/api/events/${eventId}/comments/${commentId}`)
+        .set('Authorization', `Bearer ${other.token}`);
+      expect(forbiddenDel.status).toBe(403);
+
+      const authorDel = await request(app)
+        .delete(`/api/events/${eventId}/comments/${commentId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(authorDel.status).toBe(200);
+    });
+  });
 });
