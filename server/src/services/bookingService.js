@@ -145,9 +145,26 @@ async function cancelBooking({ bookingId, userId }) {
   };
 }
 
+/**
+ * Retrieves full detail for a single booking belonging to the authenticated user.
+ */
+async function getBookingById({ bookingId, userId }) {
+  const booking = await Booking.findById(bookingId).populate('event');
+  if (!booking) {
+    throw new AppError('Booking not found', 404);
+  }
+
+  if (booking.user.toString() !== userId) {
+    throw new AppError('You are not authorized to view this booking', 403);
+  }
+
+  return { booking: booking.toPublicJSON() };
+}
+
 module.exports = {
   bookTickets,
   addSeats,
   getMyBookings,
+  getBookingById,
   cancelBooking
 };

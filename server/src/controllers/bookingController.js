@@ -34,6 +34,18 @@ async function getMyBookings(req, res, next) {
   }
 }
 
+async function getBookingById(req, res, next) {
+  try {
+    const result = await bookingService.getBookingById({
+      bookingId: req.params.id,
+      userId: req.user.id
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function cancelBooking(req, res, next) {
   try {
     const result = await bookingService.cancelBooking({
@@ -50,5 +62,6 @@ module.exports = {
   bookTickets,
   addSeats,
   getMyBookings,
+  getBookingById,
   cancelBooking
 };

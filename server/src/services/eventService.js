@@ -1,4 +1,5 @@
 const Event = require('../models/Event');
+const Comment = require('../models/Comment');
 const AppError = require('../utils/AppError');
 
 function escapeRegex(value) {
@@ -58,6 +59,25 @@ function normalizeAndValidateEventPayload(payload, { isUpdate = false } = {}) {
     data.seatsAvailable = seats;
   }
 
+  if (payload.city !== undefined) {
+    data.city = typeof payload.city === 'string' ? payload.city.trim() : '';
+  }
+
+  if (payload.description !== undefined) {
+    data.description = typeof payload.description === 'string' ? payload.description.trim() : '';
+  }
+
+  if (payload.organizer && typeof payload.organizer === 'object') {
+    data.organizer = {
+      name: typeof payload.organizer.name === 'string' ? payload.organizer.name.trim() : '',
+      organization:
+        typeof payload.organizer.organization === 'string' ? payload.organizer.organization.trim() : '',
+      email: typeof payload.organizer.email === 'string' ? payload.organizer.email.trim() : '',
+      phone: typeof payload.organizer.phone === 'string' ? payload.organizer.phone.trim() : '',
+      bio: typeof payload.organizer.bio === 'string' ? payload.organizer.bio.trim() : ''
+    };
+  }
+
   return data;
 }
 
@@ -104,6 +124,10 @@ async function searchEvents(query = {}) {
 
   if (query.venue && typeof query.venue === 'string' && query.venue.trim()) {
     filter.venue = { $regex: escapeRegex(query.venue.trim()), $options: 'i' };
+  }
+
+  if (query.city && typeof query.city === 'string' && query.city.trim()) {
+    filter.city = { $regex: escapeRegex(query.city.trim()), $options: 'i' };
   }
 
   if (query.category && typeof query.category === 'string' && query.category.trim()) {
@@ -176,6 +200,25 @@ async function updateEvent(eventId, payload) {
 }
 
 /**
+ * Retrieves full details for a single event along with its attendee comments.
+ */
+async function getEventById(eventId) {
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+
+  const comments = await Comment.find({ event: eventId })
+    .populate('user', 'name')
+    .sort({ createdAt: -1, _id: -1 });
+
+  return {
+    event: event.toPublicJSON(),
+    comments: comments.map((c) => c.toPublicJSON())
+  };
+}
+
+/**
  * Deletes an event by ID.
  */
 async function deleteEvent(eventId) {
@@ -190,6 +233,7 @@ module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent
 };

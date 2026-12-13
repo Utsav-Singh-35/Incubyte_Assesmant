@@ -19,11 +19,28 @@ const eventSchema = new mongoose.Schema(
       required: [true, 'Venue is required'],
       trim: true
     },
+    city: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     category: {
       type: String,
       required: [true, 'Category is required'],
       lowercase: true,
       trim: true
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    organizer: {
+      name: { type: String, trim: true, default: '' },
+      organization: { type: String, trim: true, default: '' },
+      email: { type: String, trim: true, default: '' },
+      phone: { type: String, trim: true, default: '' },
+      bio: { type: String, trim: true, default: '' }
     },
     dateTime: {
       type: Date,
@@ -59,7 +76,16 @@ eventSchema.methods.toPublicJSON = function toPublicJSON() {
     eventCode: this.eventCode,
     name: this.name,
     venue: this.venue,
+    city: this.city || '',
     category: this.category,
+    description: this.description || '',
+    organizer: {
+      name: this.organizer?.name || '',
+      organization: this.organizer?.organization || '',
+      email: this.organizer?.email || '',
+      phone: this.organizer?.phone || '',
+      bio: this.organizer?.bio || ''
+    },
     dateTime: this.dateTime,
     ticketPrice: this.ticketPrice,
     seatsAvailable: this.seatsAvailable,

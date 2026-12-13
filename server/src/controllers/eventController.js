@@ -27,6 +27,15 @@ async function searchEvents(req, res, next) {
   }
 }
 
+async function getEventById(req, res, next) {
+  try {
+    const result = await eventService.getEventById(req.params.id);
+    return res.status(200).json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function updateEvent(req, res, next) {
   try {
     const event = await eventService.updateEvent(req.params.id, req.body || {});
@@ -49,6 +58,7 @@ module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent
 };
