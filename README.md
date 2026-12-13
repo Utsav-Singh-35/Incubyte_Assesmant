@@ -13,9 +13,10 @@ Built for the **Incubyte TDD Kata Assessment** with **Express, MongoDB Atlas, Re
 <img src="https://img.shields.io/badge/Incubyte%20Assessment-TDD%20Kata-017E84?style=for-the-badge" alt="Incubyte TDD Kata" />
 </p>
 <p>
-<img src="https://img.shields.io/badge/tests-51%20passing-2E7D4F?style=flat-square" alt="51 tests passing" />
-<img src="https://img.shields.io/badge/backend%20Jest-45%20passing-2E7D4F?style=flat-square" alt="45 Jest tests" />
-<img src="https://img.shields.io/badge/frontend%20Vitest-6%20passing-2E7D4F?style=flat-square" alt="6 Vitest tests" />
+<a href="https://github.com/Utsav-Singh-35/Incubyte_Assesmant/actions/workflows/ci.yml"><img src="https://github.com/Utsav-Singh-35/Incubyte_Assesmant/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+<img src="https://img.shields.io/badge/tests-54%20passing-2E7D4F?style=flat-square" alt="54 tests passing" />
+<img src="https://img.shields.io/badge/backend%20Jest-47%20passing-2E7D4F?style=flat-square" alt="47 Jest tests" />
+<img src="https://img.shields.io/badge/frontend%20Vitest-7%20passing-2E7D4F?style=flat-square" alt="7 Vitest tests" />
 <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
 <img src="https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
 <img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB Atlas" />
@@ -23,7 +24,7 @@ Built for the **Incubyte TDD Kata Assessment** with **Express, MongoDB Atlas, Re
 <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="MIT license" />
 </p>
 
-[**Book in two minutes**](#-book-in-two-minutes) · [**The problem**](#-the-problem) · [**The solution**](#-the-solution) · [**How booking stays fair**](#-how-booking-stays-fair) · [**Design that does a job**](#-design-that-does-a-job) · [**My AI Usage**](#-my-ai-usage) · [**Developer**](#-meet-the-developer) · [**For developers**](#-for-developers)
+[**Book in two minutes**](#-book-in-two-minutes) · [**The problem**](#-the-problem) · [**The solution**](#-the-solution) · [**How booking stays fair**](#-how-booking-stays-fair) · [**See it in action**](#-see-it-in-action) · [**Design that does a job**](#-design-that-does-a-job) · [**My AI Usage**](#-my-ai-usage) · [**Developer**](#-meet-the-developer) · [**For developers**](#-for-developers)
 
 </div>
 
@@ -114,9 +115,56 @@ sequenceDiagram
 
 ## 📸 See it in action
 
-Live deployment: **https://incubyte-assesmant-server.vercel.app/**
+<table>
+<tr>
+<td width="50%" valign="top">
 
-> Capture and add updated screenshots of the Odoo-inspired Indian UI (Events Dashboard, Event Details with Organizer & Comments, Selectable My Bookings Receipt, and Admin Console) under `docs/screenshots/` after deployment verification.
+**🎟️ Indian Events Dashboard (Odoo-inspired)**<br/>
+<sub>City quick-filters, multi-criteria INR search, and View More cards across 12 Indian events.</sub>
+<img src="docs/screenshots/02-events-dashboard.png" alt="Events Dashboard across Indian cities" width="100%" />
+
+</td>
+<td width="50%" valign="top">
+
+**📋 Full Event Details, Organizer &amp; Comments**<br/>
+<sub>Duration, language, schedule (IST), transit guide, organizer contact, attendee comments, and ticket checkout.</sub>
+<img src="docs/screenshots/03-event-details.png" alt="Event Details Page with Organizer and Schedule" width="100%" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**🧾 Selectable My Bookings Receipt**<br/>
+<sub>Select any booking to inspect booking reference ID, venue, organizer contact, and cancellation controls.</sub>
+<img src="docs/screenshots/04-my-bookings.png" alt="My Bookings master-detail receipt view" width="100%" />
+
+</td>
+<td width="50%" valign="top">
+
+**📱 Printable QR E-Ticket Pass**<br/>
+<sub>Scannable venue gate QR pass with IST schedule and print/PDF support.</sub>
+<img src="docs/screenshots/05-qr-ticket-pass.png" alt="Printable QR E-Ticket Pass modal" width="100%" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**📊 Admin Console &amp; Revenue Analytics**<br/>
+<sub>Confirmed bookings, tickets sold, INR revenue summary, per-event sales, and seat management.</sub>
+<img src="docs/screenshots/07-admin-analytics.png" alt="Admin Console with Revenue Analytics" width="100%" />
+
+</td>
+<td width="50%" valign="top">
+
+**📲 Responsive Mobile Layout (390px)**<br/>
+<sub>Hamburger drawer, horizontal city pills, and collapsible filters with zero horizontal overflow.</sub>
+<img src="docs/screenshots/06-mobile-events.png" alt="Mobile responsive view of EventPulse India" width="100%" />
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -144,7 +192,7 @@ Visual decisions are documented in [DESIGN.md](DESIGN.md) following the `antislo
 flowchart LR
     R["1. Red<br/>Write failing Jest / Vitest specs"] --> G["2. Green<br/>Minimal Express / React code"]
     G --> RF["3. Refactor<br/>Deduplicate helpers & clean UI"]
-    RF --> V["4. Verify<br/>45 Jest + 6 Vitest + Live Atlas"]
+    RF --> V["4. Verify<br/>47 Jest + 7 Vitest + Live Vercel"]
     V --> D["5. Deploy<br/>Vercel Serverless + SPA"]
 ```
 
@@ -217,7 +265,7 @@ npm run dev:client   # Terminal 2: Vite SPA on http://localhost:5173
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs all backend Jest tests (45) and frontend Vitest tests (6) |
+| `npm test` | Runs all backend Jest tests (47) and frontend Vitest tests (7) |
 | `npm run test:server` | Runs backend Jest integration & unit suite |
 | `npm run test:coverage` | Runs backend Jest suite with coverage summary |
 | `npm run test:client` | Runs frontend Vitest + React Testing Library suite |
@@ -244,6 +292,7 @@ npm run dev:client   # Terminal 2: Vite SPA on http://localhost:5173
 | `POST` | `/api/events/:id/comments` | Protected | Add a comment and optional 1–5 rating |
 | `DELETE` | `/api/events/:id/comments/:commentId` | Protected | Delete own comment (or Admin) |
 | `GET` | `/api/bookings/me` | Protected | List logged-in user's bookings |
+| `GET` | `/api/bookings/analytics` | Admin | Confirmed bookings, tickets sold, and INR revenue breakdown |
 | `GET` | `/api/bookings/:id` | Protected | View single booking receipt & organizer details |
 | `POST` | `/api/bookings/:id/cancel` | Protected | Cancel own booking before event start |
 
