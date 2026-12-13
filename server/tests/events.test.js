@@ -419,6 +419,19 @@ describe('Events API', () => {
           ticketPrice: 1499,
           seatsAvailable: 120,
           description: 'An evening of Hindustani classical music.',
+          duration: '2 hrs 30 mins',
+          language: 'Hindi / Hindustani',
+          ageLimit: 'All Ages',
+          highlights: ['Live sarangi accompaniment', 'Reserved auditorium seating'],
+          schedule: [
+            { time: '6:30 PM IST', activity: 'Doors open and foyer check-in' },
+            { time: '7:00 PM IST', activity: 'Main classical concert begins' }
+          ],
+          venueGuide: {
+            nearestTransit: 'Churchgate Railway Station (10 min walk)',
+            gatePolicy: 'Entry closes 15 mins after curtain call',
+            parking: 'Limited basement parking at NCPA Gate 2'
+          },
           organizer: {
             name: 'Rohan Kulkarni',
             organization: 'Swaralaya Cultural Trust',
@@ -457,6 +470,19 @@ describe('Events API', () => {
           eventCode: 'MUM-CONC-99',
           city: 'Mumbai',
           description: 'An evening of Hindustani classical music.',
+          duration: '2 hrs 30 mins',
+          language: 'Hindi / Hindustani',
+          ageLimit: 'All Ages',
+          highlights: ['Live sarangi accompaniment', 'Reserved auditorium seating'],
+          schedule: [
+            { time: '6:30 PM IST', activity: 'Doors open and foyer check-in' },
+            { time: '7:00 PM IST', activity: 'Main classical concert begins' }
+          ],
+          venueGuide: {
+            nearestTransit: 'Churchgate Railway Station (10 min walk)',
+            gatePolicy: 'Entry closes 15 mins after curtain call',
+            parking: 'Limited basement parking at NCPA Gate 2'
+          },
           organizer: expect.objectContaining({
             name: 'Rohan Kulkarni',
             organization: 'Swaralaya Cultural Trust'

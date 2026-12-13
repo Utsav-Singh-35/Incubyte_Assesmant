@@ -37,6 +37,19 @@ describe('EventDetailsPage', () => {
       ticketPrice: 1500,
       seatsAvailable: 10,
       description: 'Open-air evening concert in BKC.',
+      duration: '3 hours',
+      language: 'Hindi / English',
+      ageLimit: 'All Ages',
+      highlights: ['28-piece chamber orchestra', 'Covered acoustic lawn seating'],
+      schedule: [
+        { time: '6:30 PM IST', activity: 'Gates open at Jio World Garden' },
+        { time: '7:30 PM IST', activity: 'Main symphony performance' }
+      ],
+      venueGuide: {
+        nearestTransit: 'BKC Metro Line 3 Station (5 min walk)',
+        gatePolicy: 'Carry government photo ID alongside your booking Ref ID',
+        parking: 'Valet and multi-level parking available at Jio World Drive'
+      },
       organizer: {
         name: 'Rohan Kulkarni',
         organization: 'Swaralaya Live',
@@ -99,6 +112,12 @@ describe('EventDetailsPage', () => {
 
     expect(await screen.findByText('Mumbai Sangeet Live')).toBeInTheDocument();
     expect(screen.getByText('Open-air evening concert in BKC.')).toBeInTheDocument();
+    expect(screen.getByText('3 hours')).toBeInTheDocument();
+    expect(screen.getByText('Hindi / English')).toBeInTheDocument();
+    expect(screen.getByText('All Ages')).toBeInTheDocument();
+    expect(screen.getByText('28-piece chamber orchestra')).toBeInTheDocument();
+    expect(screen.getByText('Gates open at Jio World Garden')).toBeInTheDocument();
+    expect(screen.getByText('BKC Metro Line 3 Station (5 min walk)')).toBeInTheDocument();
     expect(screen.getByText('Rohan Kulkarni')).toBeInTheDocument();
     expect(screen.getByText('Swaralaya Live')).toBeInTheDocument();
     expect(screen.getByText('Great acoustic venue!')).toBeInTheDocument();
